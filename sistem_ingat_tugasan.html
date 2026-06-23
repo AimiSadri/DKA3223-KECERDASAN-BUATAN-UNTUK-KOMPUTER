@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingat Tugasan - Pengurusan Deadlines Pelajar</title>
+    <!-- Tailwind CSS untuk reka bentuk premium dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk ikon moden -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Animasi tambahan untuk memberi impak visual yang premium */
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.03); opacity: 0.95; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- HEADER UTAMA -->
+    <header class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-indigo-800 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/10 p-2.5 rounded-xl backdrop-blur-md">
+                    <i class="fa-solid fa-clock-rotate-left text-yellow-300 text-2xl animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight flex items-center gap-2">
+                        INGAT TUGASAN
+                    </h1>
+                    <p class="text-[11px] text-indigo-200 tracking-wider font-medium">SISTEM PERINGATAN DEADLINE PELAJAR</p>
+                </div>
+            </div>
+            
+            <!-- Widget Tarikh Hari Ini -->
+            <div class="bg-indigo-900/40 px-4 py-2 rounded-xl border border-indigo-500/30 flex items-center gap-3 text-xs">
+                <i class="fa-regular fa-calendar-days text-yellow-300 text-base"></i>
+                <div>
+                    <span class="text-indigo-200 block text-[10px] uppercase font-bold tracking-wider">Tarikh Hari Ini</span>
+                    <span id="currentDateDisplay" class="font-semibold text-white">Selesa, 9 Jun 2026</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 w-full">
+        
+        <!-- BAHAGIAN KIRI: REKOD & STATUS TUGASAN (COL 7) -->
+        <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Kad Tambah Tugasan Baru -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-6 transition-all duration-300 hover:shadow-lg">
+                <div class="flex items-center gap-2.5 mb-5 border-b border-slate-100 pb-3">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+                        <i class="fa-solid fa-file-signature text-indigo-600"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Daftar Tugasan Baharu</h2>
+                        <p class="text-xs text-slate-400">Masukkan maklumat tugasan untuk mula dipantau oleh sistem.</p>
+                    </div>
+                </div>
+
+                <form id="taskForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Nama Tugasan / Subjek</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                    <i class="fa-solid fa-book-bookmark text-xs"></i>
+                                </span>
+                                <input type="text" id="taskTitle" required placeholder="Contoh: Projek Akhir Programming" 
+                                    class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-slate-50 focus:bg-white transition-all">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1.5">Tarikh Akhir (Deadline)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                    <i class="fa-regular fa-calendar-check text-xs"></i>
+                                </span>
+                                <input type="date" id="taskDeadline" required 
+                                    class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-slate-50 focus:bg-white transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-50">
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-shield-halved text-indigo-500 mr-1"></i> Data disimpan secara selamat di pelayar anda.</span>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-all shadow-md shadow-indigo-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Tugasan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Kad Senarai Tugasan Terkini -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+                            <i class="fa-solid fa-hourglass-half text-indigo-600"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">Senarai Pantauan Tugasan</h2>
+                            <p class="text-xs text-slate-400">Tugasan disusun mengikut tarikh yang paling hampir.</p>
+                        </div>
+                    </div>
+                    <!-- Statistik Ringkas -->
+                    <div class="flex gap-2">
+                        <span id="statActive" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-100">0 Tugasan</span>
+                    </div>
+                </div>
+
+                <!-- Notifikasi Ralat/Berjaya Kustom (Ganti Alert) -->
+                <div id="toastMessage" class="hidden mb-4 p-3 rounded-xl text-xs flex items-center justify-between transition-all">
+                    <span id="toastText" class="font-medium"></span>
+                    <button onclick="hideToast()" class="text-current opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Tempat Senarai Tugasan Dipaparkan -->
+                <div id="taskListContainer" class="space-y-3">
+                    <!-- Template kosong akan ditunjukkan oleh JS -->
+                    <div id="emptyState" class="flex flex-col items-center justify-center py-12 text-center">
+                        <div class="w-20 h-20 rounded-full bg-slate-50 flex items-center justify-center mb-4 border border-slate-100">
+                            <i class="fa-solid fa-folder-open text-slate-300 text-3xl"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-600 mb-1">Tiada Tugasan Aktif</h3>
+                        <p class="text-xs text-slate-400 max-w-xs mx-auto">Sila rekod tugasan baharu menggunakan borang di atas atau berbual dengan Kawan Tugasan di sebelah.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BAHAGIAN KANAN: CHATBOX PINTAR "KAWAN TUGASAN" (COL 5) -->
+        <div class="lg:col-span-5">
+            <div class="bg-white rounded-3xl shadow-lg border border-slate-100 flex flex-col h-[580px] overflow-hidden sticky top-24 transition-all hover:shadow-xl">
+                
+                <!-- Chatbox Header -->
+                <div class="bg-slate-900 text-white p-4 flex items-center justify-between border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-indigo-700 flex items-center justify-center text-lg shadow-inner text-white">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm">Kawan Tugasan (Bot)</h3>
+                            <p class="text-[10px] text-slate-400 flex items-center gap-1">
+                                Pembantu Pintar & Sentiasa Aktif
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Butang Clear Chat -->
+                    <button onclick="clearChatHistory()" class="text-slate-400 hover:text-white p-2 rounded-lg text-xs transition-colors" title="Kosongkan perbualan">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+
+                <!-- Chatbox Ruang Paparan Mesej -->
+                <div id="chatMessageArea" class="flex-1 p-4 overflow-y-auto space-y-4 bg-slate-50/50 text-xs scroll-smooth">
+                    
+                    <!-- Mesej Mula / Sambutan Bot -->
+                    <div class="flex gap-2.5 items-start">
+                        <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] flex-shrink-0 font-bold">
+                            BOT
+                        </div>
+                        <div class="space-y-2 max-w-[85%]">
+                            <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 text-slate-700 leading-relaxed">
+                                Hai pelajar cemerlang! Saya <strong>Kawan Tugasan</strong>. Tugasan bertimbun sampai selalu lupa tarikh penghantaran? 😅 Jangan risau, saya sedia membantu!
+                                <br><br>
+                                Sila pilih mana-mana soalan lazim di bawah atau taip sendiri soalan anda:
+                            </div>
+                            
+                            <!-- Menu Pilihan Segera (Quick Clicks) -->
+                            <div class="flex flex-col gap-1.5 pt-1">
+                                <button onclick="triggerQuickAction('semak')" class="w-full text-left bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 px-3 py-2 rounded-xl transition-all duration-200 flex items-center justify-between group">
+                                    <span class="font-medium"><i class="fa-solid fa-list-check text-indigo-500 mr-2"></i> Adakah saya ada tugasan tertunggak?</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                                <button onclick="triggerQuickAction('tips')" class="w-full text-left bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 px-3 py-2 rounded-xl transition-all duration-200 flex items-center justify-between group">
+                                    <span class="font-medium"><i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i> Tips berkesan elak terlupa tarikh?</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                                <button onclick="triggerQuickAction('format')" class="w-full text-left bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 px-3 py-2 rounded-xl transition-all duration-200 flex items-center justify-between group">
+                                    <span class="font-medium"><i class="fa-solid fa-keyboard text-emerald-500 mr-2"></i> Bagaimana cara nak tambah tugasan guna chat?</span>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Chatbox Input -->
+                <div class="p-3 border-t border-slate-100 bg-white">
+                    <form id="chatForm" class="flex gap-2 items-center">
+                        <div class="relative flex-1">
+                            <input type="text" id="chatInput" autocomplete="off" placeholder="Taip soalan atau taip 'semak'..." 
+                                class="w-full pl-3 pr-8 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition-all">
+                            <span class="absolute inset-y-0 right-3 flex items-center text-slate-300 hover:text-slate-500 cursor-help" title="Cuba taip 'tips' atau 'semak'">
+                                <i class="fa-regular fa-circle-question"></i>
+                            </span>
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white w-9 h-9 rounded-xl flex items-center justify-center transition-all shadow-md shadow-indigo-100 hover:scale-105 active:scale-95 flex-shrink-0">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="text-xs">&copy; 2026 Ingat Tugasan. Semua data disimpan secara lokal demi privasi optimum pelajar.</p>
+            <div class="flex justify-center gap-4 text-[10px] text-slate-500">
+                <span><i class="fa-solid fa-bolt text-yellow-500"></i> Responsif Pintar</span>
+                <span><i class="fa-solid fa-database text-blue-500"></i> Storan Tempatan Aman</span>
+                <span><i class="fa-solid fa-shield text-emerald-500"></i> Tiada Log Masuk Diperlukan</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIK SISTEM & SIMULASI CHATBOX -->
+    <script>
+        // ----------------------------------------------------
+        // 1. STRUKTUR DATA & UTALITI
+        // ----------------------------------------------------
+        let databaseTugasan = JSON.parse(localStorage.getItem('ingatTugasanStore')) || [];
+
+        // Papar tarikh hari ini
+        function updateTodayDate() {
+            const dateObj = new Date();
+            const option = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const formattedDate = dateObj.toLocaleDateString('ms-MY', option);
+            document.getElementById('currentDateDisplay').innerText = formattedDate;
+        }
+
+        // Papar Notifikasi Kustom (Toast)
+        function showToast(text, isSuccess = true) {
+            const toast = document.getElementById('toastMessage');
+            const toastText = document.getElementById('toastText');
+            
+            toastText.innerHTML = text;
+            toast.className = `mb-4 p-3 rounded-xl text-xs flex items-center justify-between transition-all ${
+                isSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'
+            }`;
+            toast.classList.remove('hidden');
+
+            // Sembunyikan selepas 5 saat
+            setTimeout(() => {
+                hideToast();
+            }, 5000);
+        }
+
+        function hideToast() {
+            document.getElementById('toastMessage').classList.add('hidden');
+        }
+
+        // ----------------------------------------------------
+        // 2. SISTEM MANAGEMENT TUGASAN (PAPAN VISUAL)
+        // ----------------------------------------------------
+        const taskForm = document.getElementById('taskForm');
+        const taskTitle = document.getElementById('taskTitle');
+        const taskDeadline = document.getElementById('taskDeadline');
+        const taskListContainer = document.getElementById('taskListContainer');
+        const emptyState = document.getElementById('emptyState');
+        const statActive = document.getElementById('statActive');
+
+        // Fungsi Memaparkan Senarai Tugasan ke Skrin
+        function renderTasks() {
+            // Buang semua item tugasan sedia ada kecuali Empty State
+            const existingItems = taskListContainer.querySelectorAll('.task-card-item');
+            existingItems.forEach(item => item.remove());
+
+            // Kemaskini Stat Kaunter
+            statActive.innerText = `${databaseTugasan.length} Tugasan Aktif`;
+
+            if (databaseTugasan.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // Susun tugasan mengikut tarikh paling hampir (paling kritikal di atas)
+            databaseTugasan.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+            databaseTugasan.forEach((task, index) => {
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const deadlineDate = new Date(task.deadline);
+                deadlineDate.setHours(0,0,0,0);
+
+                const timeDifference = deadlineDate - today;
+                const daysRemaining = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+                let badgeColor = "bg-emerald-50 text-emerald-800 border-emerald-200";
+                let statusMessage = `${daysRemaining} hari baki`;
+                let borderHighlight = "border-slate-100 hover:border-indigo-200";
+
+                // Menentukan zon kecemasan tarikh akhir
+                if (daysRemaining < 0) {
+                    badgeColor = "bg-slate-100 text-slate-500 border-slate-200 line-through";
+                    statusMessage = "Sudah Lepas";
+                } else if (daysRemaining === 0) {
+                    badgeColor = "bg-rose-100 text-rose-800 border-rose-300 animate-pulse";
+                    statusMessage = "HARI INI!";
+                    borderHighlight = "border-rose-300 hover:border-rose-400";
+                } else if (daysRemaining === 1) {
+                    badgeColor = "bg-rose-100 text-rose-700 border-rose-300 animate-pulse-slow";
+                    statusMessage = "ESOK!";
+                    borderHighlight = "border-rose-200 hover:border-rose-300";
+                } else if (daysRemaining <= 3) {
+                    badgeColor = "bg-amber-50 text-amber-800 border-amber-200";
+                    statusMessage = "Kritikal (2-3 hari)";
+                    borderHighlight = "border-amber-200 hover:border-amber-300";
+                }
+
+                // Cipta kad tugasan baru
+                const cardDiv = document.createElement('div');
+                cardDiv.className = `task-card-item p-4 bg-white border ${borderHighlight} rounded-2xl shadow-xs transition-all duration-300 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4`;
+                cardDiv.innerHTML = `
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full ${daysRemaining <= 3 ? 'bg-red-500' : 'bg-emerald-500'}"></span>
+                            ${task.title}
+                        </h3>
+                        <p class="text-xs text-slate-400 flex items-center gap-1">
+                            <i class="fa-regular fa-clock"></i> Tarikh Tamat: ${formatDeadlineToMalay(task.deadline)}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-0 pt-2 sm:pt-0">
+                        <span class="text-[10px] font-bold px-3 py-1 rounded-full border ${badgeColor}">
+                            ${statusMessage}
+                        </span>
+                        <button onclick="removeTask(${index})" class="text-slate-300 hover:text-rose-500 p-2 rounded-lg hover:bg-slate-50 transition-all" title="Padam Tugasan">
+                            <i class="fa-regular fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                taskListContainer.appendChild(cardDiv);
+            });
+        }
+
+        // Format tarikh ke bentuk bahasa melayu mudah dibaca
+        function formatDeadlineToMalay(dateString) {
+            const dateObj = new Date(dateString);
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            return dateObj.toLocaleDateString('ms-MY', options);
+        }
+
+        // Tambah Tugasan Secara Manual
+        function createNewTask(title, deadline) {
+            databaseTugasan.push({ title, deadline });
+            localStorage.setItem('ingatTugasanStore', JSON.stringify(databaseTugasan));
+            renderTasks();
+            showToast(`<i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i> Tugasan "<strong>${title}</strong>" berjaya direkodkan!`);
+        }
+
+        // Buang/Padam Tugasan
+        function removeTask(index) {
+            const deletedTitle = databaseTugasan[index].title;
+            databaseTugasan.splice(index, 1);
+            localStorage.setItem('ingatTugasanStore', JSON.stringify(databaseTugasan));
+            renderTasks();
+            showToast(`<i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> Tugasan "<strong>${deletedTitle}</strong>" telah dipadam.`, false);
+        }
+
+        // Hubungkan Event Listener Borang Utama
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            createNewTask(taskTitle.value, taskDeadline.value);
+            taskTitle.value = '';
+            taskDeadline.value = '';
+        });
+
+
+        // ----------------------------------------------------
+        // 3. LOGIK CHATBOX PINTAR ("KAWAN TUGASAN")
+        // ----------------------------------------------------
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessageArea = document.getElementById('chatMessageArea');
+
+        // Tambah Bubble Mesej ke dalam Chatbox
+        function appendChatMessage(sender, text, isBot = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex gap-2.5 items-start ${!isBot ? 'flex-row-reverse' : ''}`;
+            
+            const senderTag = isBot 
+                ? '<div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] flex-shrink-0 font-bold">BOT</div>'
+                : '<div class="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-[10px] flex-shrink-0 font-bold">ANDA</div>';
+
+            const styleClass = isBot 
+                ? 'bg-white text-slate-700 rounded-tl-none border border-slate-100' 
+                : 'bg-indigo-600 text-white rounded-tr-none';
+
+            messageDiv.innerHTML = `
+                ${senderTag}
+                <div class="${styleClass} p-3 rounded-2xl shadow-xs max-w-[85%] leading-relaxed">
+                    ${text}
+                </div>
+            `;
+            chatMessageArea.appendChild(messageDiv);
+            chatMessageArea.scrollTop = chatMessageArea.scrollHeight;
+        }
+
+        // Kosongkan Sejarah Chat
+        function clearChatHistory() {
+            // Tinggalkan ucapan alu-aluan asal sahaja
+            chatMessageArea.innerHTML = `
+                <div class="flex gap-2.5 items-start">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] flex-shrink-0 font-bold">BOT</div>
+                    <div class="space-y-2 max-w-[85%]">
+                        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 text-slate-700 leading-relaxed">
+                            Sembang telah dikosongkan. Ada apa-apa lagi yang saya boleh bantu untuk tugasan anda?
+                        </div>
+                        <div class="flex flex-col gap-1.5 pt-1">
+                            <button onclick="triggerQuickAction('semak')" class="w-full text-left bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 px-3 py-2 rounded-xl transition-all duration-200 flex items-center justify-between group">
+                                <span class="font-medium"><i class="fa-solid fa-list-check text-indigo-500 mr-2"></i> Adakah saya ada tugasan tertunggak?</span>
+                                <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Pilihan Tindakan Segera dari Butang Chatbox
+        function triggerQuickAction(actionType) {
+            let userDisplayMessage = "";
+            if (actionType === 'semak') userDisplayMessage = "Semak status tugasan saya sekarang.";
+            else if (actionType === 'tips') userDisplayMessage = "Bagi tips cara urus masa dan elak terlupa.";
+            else if (actionType === 'format') userDisplayMessage = "Macam mana nak tambah kerja terus dari sini?";
+
+            appendChatMessage("Anda", userDisplayMessage, false);
+            processChatBotEngine(actionType);
+        }
+
+        // Enjin Pemproses Jawapan Pintar (Ringkas & Tidak Complicated)
+        function processChatBotEngine(userInput) {
+            const textNormalized = userInput.toLowerCase().trim();
+            let responseText = "Hmm, saya kurang faham. Boleh tak cuba taip <b>'semak'</b>, <b>'tips'</b>, atau klik butang pilihan di atas? 😊";
+
+            // 1. KATEGORI SEMAK TUGASAN
+            if (textNormalized === 'semak' || textNormalized.includes('tugasan') || textNormalized.includes('ada kerja')) {
+                if (databaseTugasan.length === 0) {
+                    responseText = "🎉 <strong>Hebat! Anda tidak mempunyai sebarang tugasan aktif.</strong> Rekod anda kosong sepenuhnya. Berehatlah dengan tenang!";
+                } else {
+                    responseText = `Anda mempunyai <strong>${databaseTugasan.length} tugasan</strong> dalam senarai:<br><ul class='list-disc list-inside mt-2 space-y-1 font-medium text-slate-600'>`;
+                    databaseTugasan.forEach(t => {
+                        responseText += `<li>${t.title} (${formatDeadlineToMalay(t.deadline)})</li>`;
+                    });
+                    responseText += `</ul><br><span class='text-[11px] text-indigo-500'><i class="fa-solid fa-bell"></i> Selesaikan tugasan yang paling hampir dahulu ya!</span>`;
+                }
+            } 
+            // 2. KATEGORI TIPS PENGURUSAN MASA
+            else if (textNormalized === 'tips' || textNormalized.includes('lupa') || textNormalized.includes('ingat')) {
+                const tipsCollection = [
+                    "<strong>Sediakan Rutin Pomodoro:</strong> Belajar fokus selama 25 minit tanpa telefon pintar, kemudian rehat selama 5 minit.",
+                    "<strong>Gunakan Sistem Visual:</strong> Selalu tengok warna amaran di sebelah kiri. Jika merah, maksudnya jangan bertangguh lagi!",
+                    "<strong>Tulis Serta Merta:</strong> Sebaik sahaja pensyarah memberikan tajuk tugasan di WhatsApp, terus buka 'Ingat Tugasan' dan rekodkan."
+                ];
+                const selectedTip = tipsCollection[Math.floor(Math.random() * tipsCollection.length)];
+                responseText = `💡 <strong>Tips Ingat Tugasan Khas Untuk Anda:</strong><br><br>${selectedTip}`;
+            } 
+            // 3. KATEGORI FORMAT INPUT CHAT
+            else if (textNormalized === 'format' || textNormalized.includes('cara tambah') || textNormalized.includes('tulis')) {
+                responseText = `Anda boleh rekod tugasan baharu dengan pantas secara langsung di dalam chatbox ini menggunakan format seperti berikut:<br><br>
+                <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-200 text-xs text-indigo-800 font-mono">
+                    tambah [Nama Tugasan], [Tarikh YYYY-MM-DD]
+                </div>
+                <br>Contoh taipan: <br>
+                <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">tambah Kerja Kursus Sejarah, 2026-06-30</code>`;
+            }
+            // 4. LOGIK PINTAR: TAMBAH TUGASAN MELALUI TEXT INPUT
+            else if (textNormalized.startsWith('tambah ')) {
+                const innerContent = userInput.substring(7); // Ambil rentetan selepas perkataan 'tambah '
+                const parts = innerContent.split(',');
+
+                if (parts.length === 2) {
+                    const parsedTitle = parts[0].trim();
+                    const parsedDate = parts[1].trim();
+
+                    // Semak jika format tarikh adalah sah
+                    if (isNaN(Date.parse(parsedDate))) {
+                        responseText = "⚠️ <strong>Alamak, tarikh tidak dapat dibaca!</strong><br>Sila pastikan format tarikh ditulis dengan tepat: YYYY-MM-DD.<br>Contoh: <code>2026-06-25</code>";
+                    } else {
+                        createNewTask(parsedTitle, parsedDate);
+                        responseText = `✅ <strong>Berjaya direkodkan!</strong><br>Tugasan "<strong>${parsedTitle}</strong>" telah didaftarkan untuk tarikh akhir ${formatDeadlineToMalay(parsedDate)}. <br><span class="text-[10px] text-emerald-600">Sistem senarai di sebelah kiri telah dikemaskini automatik!</span>`;
+                    }
+                } else {
+                    responseText = "⚠️ <strong>Format tambah tersalah!</strong> Sila ikut format berikut:<br><code>tambah [Nama Tugasan], [YYYY-MM-DD]</code>";
+                }
+            }
+
+            // Simulasi bot sedang 'berfikir' secara visual sekejap
+            setTimeout(() => {
+                appendChatMessage("Bot", responseText, true);
+            }, 450);
+        }
+
+        // Hubungkan Event Listener Borang Chatbox
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawMessage = chatInput.value;
+            if (!rawMessage.trim()) return;
+
+            appendChatMessage("Anda", rawMessage, false);
+            chatInput.value = '';
+            processChatBotEngine(rawMessage);
+        });
+
+
+        // ----------------------------------------------------
+        // 4. MEMULAKAN SISTEM (ON LOAD)
+        // ----------------------------------------------------
+        window.onload = function() {
+            updateTodayDate();
+            renderTasks();
+            
+            // Tambahkan data demo permulaan sekiranya storan kosong supaya tidak kelihatan terlalu sunyi
+            if (databaseTugasan.length === 0) {
+                // Menjana tarikh hari ini + 1 hari & + 5 hari untuk simulasi demo
+                const esok = new Date();
+                esok.setDate(esok.getDate() + 1);
+                const esokFormatted = esok.toISOString().split('T')[0];
+
+                const mingguDepan = new Date();
+                mingguDepan.setDate(mingguDepan.getDate() + 6);
+                const mingguDepanFormatted = mingguDepan.toISOString().split('T')[0];
+
+                databaseTugasan = [
+                    { title: "Demo: Projek Akhir Pengaturcaraan Web", deadline: esokFormatted },
+                    { title: "Demo: Pembentangan Asas Keusahawanan", deadline: mingguDepanFormatted }
+                ];
+                localStorage.setItem('ingatTugasanStore', JSON.stringify(databaseTugasan));
+                renderTasks();
+            }
+        }
+    </script>
+</body>
+</html>
